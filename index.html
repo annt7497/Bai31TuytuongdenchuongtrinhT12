@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tư Duy Máy Tính - Bài 3.2: Từ Ý Tưởng Đến Chương Trình</title>
+    
+    <!-- Import Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Import Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Import Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0fdf4;
+            background-image: url('data:image/svg+xml,%3Csvg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2v-2.5h2v2.5h2v-2.5h2v2.5h2v-2.5h2v2.5h2v-2.5h2v2.5h2v-2.5h2v2.5h2v-2.5h2v2.5h2V22H20v2h20v2H20v2h20v2H20v2h20v2H20v2h20v2H20v2h20v2H20v2h20v2H20v2h20v2H20v2h20v2H20v2h20v2h-2v-20z" fill="%2322c55e" fill-opacity="0.05" fill-rule="evenodd"/%3E%3C/svg%3E');
+        }
+        .bounce-hover:hover {
+            transform: translateY(-8px);
+            transition: transform 0.3s ease;
+        }
+        
+        /* Grid cho Mini Game */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            gap: 2px;
+            background-color: #cbd5e1;
+            padding: 4px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+            position: relative;
+        }
+        .grid-cell {
+            background-color: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: #e2e8f0;
+            position: relative;
+        }
+        /* Robot Icon Styles */
+        #robot {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: absolute;
+            width: calc(100% / 6 - 4px);
+            height: calc(100% / 6 - 4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: #ef4444;
+            z-index: 10;
+            text-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header / Hero Section -->
+    <header class="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-600 text-white text-center py-16 px-4 shadow-xl rounded-b-[3rem] relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+        <div class="relative z-10 max-w-4xl mx-auto">
+            <i class="fa-solid fa-drone-front text-7xl mb-4 animate-bounce text-yellow-300"></i>
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 drop-shadow-md tracking-tight">Từ Ý Tưởng Đến Chương Trình</h1>
+            <h2 class="text-2xl md:text-3xl font-bold text-yellow-200 drop-shadow">Bài 3.2 - Điều khiển Robot trên lưới Tọa độ 🗺️</h2>
+            <p class="mt-6 text-lg md:text-xl font-medium bg-black bg-opacity-20 inline-block px-6 py-3 rounded-full backdrop-blur-sm border border-white/30">
+                Hãy hóa thân thành Kỹ sư điều khiển Robot Kho hàng!
+            </p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="max-w-5xl mx-auto mt-8 px-4 flex flex-wrap justify-center gap-4 sticky top-4 z-50">
+        <a href="#toa-do" class="bg-white px-6 py-3 rounded-full shadow-md font-bold text-teal-600 hover:bg-teal-50 hover:scale-105 transition"><i class="fa-solid fa-map-location-dot"></i> HĐ 1: Tọa độ</a>
+        <a href="#luat-di" class="bg-white px-6 py-3 rounded-full shadow-md font-bold text-cyan-600 hover:bg-cyan-50 hover:scale-105 transition"><i class="fa-solid fa-gamepad"></i> HĐ 2: Điều khiển Robot</a>
+        <a href="#sang-tao" class="bg-white px-6 py-3 rounded-full shadow-md font-bold text-purple-600 hover:bg-purple-50 hover:scale-105 transition"><i class="fa-solid fa-lightbulb"></i> HĐ 3: Liên hệ thực tế</a>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4 py-12 space-y-16">
+
+        <!-- HOẠT ĐỘNG 1: BẢN ĐỒ VÀ TỌA ĐỘ -->
+        <section id="toa-do" class="scroll-mt-24">
+            <div class="text-center mb-10">
+                <span class="bg-teal-100 text-teal-800 px-4 py-2 rounded-full font-bold text-sm tracking-widest uppercase shadow-sm border border-teal-200">Hoạt động 1</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-teal-700 mt-4">Giải mã Tọa Độ (x, y)</h2>
+                <p class="text-gray-600 mt-3 text-lg">Mọi robot hay drone giao hàng đều dùng Tọa độ để không bị lạc đường!</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <!-- Cột nội dung lý thuyết -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-md border-t-4 border-blue-400 bounce-hover">
+                        <h3 class="text-xl font-bold text-blue-700 mb-2"><i class="fa-solid fa-arrows-left-right"></i> Trục X (Trục Ngang)</h3>
+                        <p class="text-gray-600">Thể hiện vị trí từ <strong>Trái sang Phải</strong>. Càng đi sang phải, số $x$ càng lớn.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-md border-t-4 border-orange-400 bounce-hover">
+                        <h3 class="text-xl font-bold text-orange-700 mb-2"><i class="fa-solid fa-arrows-up-down"></i> Trục Y (Trục Dọc)</h3>
+                        <p class="text-gray-600">Thể hiện vị trí từ <strong>Dưới lên Trên</strong>. Càng đi lên trên, số $y$ càng lớn.</p>
+                    </div>
+                    <div class="bg-teal-50 p-6 rounded-3xl border border-teal-200 shadow-sm">
+                        <p class="text-teal-900 font-medium">
+                            <i class="fa-solid fa-lightbulb text-yellow-500 text-xl mr-2"></i> <strong>Tọa độ</strong> luôn được viết là một cặp số <strong>(x, y)</strong>. <br>
+                            Ví dụ: Điểm <strong>(3, 2)</strong> nghĩa là đi sang phải 3 ô, và đi lên trên 2 ô.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Cột hình ảnh minh họa -->
+                <div class="flex flex-col gap-4">
+                    <div class="bg-white p-4 rounded-3xl shadow-lg border-2 border-teal-300 flex items-center justify-center text-center overflow-hidden h-64 relative">
+                        <img src="https://video.vietjack.com/upload2/quiz_source1/2024/03/1-1709865657.png" alt="Lưới tọa độ minh họa" class="w-full h-full object-contain">
+                    </div>
+
+                    <!-- Luật di chuyển tóm tắt -->
+                    <div class="bg-gray-800 p-4 rounded-2xl shadow-xl text-white">
+                        <h3 class="text-center font-bold text-lg mb-4 text-yellow-400">Luật Di Chuyển</h3>
+                        <div class="grid grid-cols-2 gap-2 text-center text-sm">
+                            <div class="bg-gray-700 p-2 rounded-lg"><span class="text-blue-400 font-bold">RIGHT:</span> x tăng (+)</div>
+                            <div class="bg-gray-700 p-2 rounded-lg"><span class="text-blue-400 font-bold">LEFT:</span> x giảm (-)</div>
+                            <div class="bg-gray-700 p-2 rounded-lg"><span class="text-orange-400 font-bold">UP:</span> y tăng (+)</div>
+                            <div class="bg-gray-700 p-2 rounded-lg"><span class="text-orange-400 font-bold">DOWN:</span> y giảm (-)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOẠT ĐỘNG 2: THỬ THÁCH LẬP TRÌNH (INTERACTIVE) -->
+        <section id="luat-di" class="scroll-mt-24 pt-8 border-t-2 border-dashed border-gray-300">
+            <div class="text-center mb-10">
+                <span class="bg-cyan-100 text-cyan-800 px-4 py-2 rounded-full font-bold text-sm tracking-widest uppercase shadow-sm border border-cyan-200">Hoạt động 2</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-cyan-700 mt-4">Bộ Điều Khiển Robot Kho</h2>
+                <p class="text-gray-600 mt-3 text-lg">Khám phá cách câu lệnh làm thay đổi vị trí và điểm số!</p>
+            </div>
+
+            <!-- Bố cục mới: Lưới ở trên, Bảng điều khiển và Điểm số ở dưới -->
+            <div class="bg-white p-6 md:p-10 rounded-3xl shadow-xl border border-gray-100 max-w-3xl mx-auto flex flex-col gap-8">
+                
+                <!-- Khu vực 1: Lưới chơi -->
+                <div class="flex flex-col items-center justify-center w-full">
+                    <div class="flex w-full max-w-[400px]">
+                        <!-- Trục Y label -->
+                        <div class="flex flex-col justify-between py-4 pr-2 text-xs font-bold text-gray-400" style="height: 400px;">
+                            <span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span>
+                        </div>
+                        <div class="game-board relative shadow-inner border-2 border-slate-300" id="board" style="height: 400px; max-width: 400px;">
+                            <div id="robot"><i class="fa-solid fa-robot drop-shadow-md"></i></div>
+                        </div>
+                    </div>
+                    <!-- Trục X label -->
+                    <div class="flex justify-between px-8 w-full max-w-[400px] mt-2 text-xs font-bold text-gray-400 ml-4">
+                        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+                    </div>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- Khu vực 2: Điều khiển và Thống kê (Nằm dưới đường đi) -->
+                <div class="flex flex-col md:flex-row gap-8 items-center justify-center">
+                    
+                    <!-- Nút bấm điều khiển (D-pad) -->
+                    <div class="bg-gray-100 p-6 rounded-2xl shadow-inner border border-gray-200 flex flex-col items-center">
+                        <p class="text-sm font-bold text-gray-500 mb-4 uppercase tracking-widest">Bộ Điều Hướng</p>
+                        <div class="grid grid-cols-3 gap-3 w-max mx-auto">
+                            <div></div>
+                            <button onclick="moveRobot('UP')" class="bg-white hover:bg-orange-200 text-gray-800 text-3xl w-16 h-16 rounded-2xl shadow-[0_4px_0_#cbd5e1] hover:shadow-[0_2px_0_#cbd5e1] active:translate-y-1 active:shadow-none border border-gray-300 transition-all flex items-center justify-center"><i class="fa-solid fa-caret-up"></i></button>
+                            <div></div>
+                            <button onclick="moveRobot('LEFT')" class="bg-white hover:bg-blue-200 text-gray-800 text-3xl w-16 h-16 rounded-2xl shadow-[0_4px_0_#cbd5e1] hover:shadow-[0_2px_0_#cbd5e1] active:translate-y-1 active:shadow-none border border-gray-300 transition-all flex items-center justify-center"><i class="fa-solid fa-caret-left"></i></button>
+                            <button onclick="moveRobot('DOWN')" class="bg-white hover:bg-orange-200 text-gray-800 text-3xl w-16 h-16 rounded-2xl shadow-[0_4px_0_#cbd5e1] hover:shadow-[0_2px_0_#cbd5e1] active:translate-y-1 active:shadow-none border border-gray-300 transition-all flex items-center justify-center"><i class="fa-solid fa-caret-down"></i></button>
+                            <button onclick="moveRobot('RIGHT')" class="bg-white hover:bg-blue-200 text-gray-800 text-3xl w-16 h-16 rounded-2xl shadow-[0_4px_0_#cbd5e1] hover:shadow-[0_2px_0_#cbd5e1] active:translate-y-1 active:shadow-none border border-gray-300 transition-all flex items-center justify-center"><i class="fa-solid fa-caret-right"></i></button>
+                        </div>
+                        <button onclick="resetRobot()" class="mt-6 text-sm bg-red-100 text-red-600 px-4 py-2 rounded-full font-bold hover:bg-red-200 transition-colors w-full"><i class="fa-solid fa-rotate-left"></i> Đặt lại Robot</button>
+                    </div>
+
+                    <!-- Màn hình hiển thị thông số & Điểm -->
+                    <div class="bg-gray-900 text-green-400 p-6 rounded-2xl font-mono shadow-xl border-4 border-gray-700 w-full md:w-64 flex flex-col justify-center relative overflow-hidden">
+                        <div class="absolute -right-4 -bottom-4 opacity-10"><i class="fa-solid fa-microchip text-8xl"></i></div>
+                        
+                        <div class="flex justify-between items-center mb-3 border-b border-gray-700 pb-2 relative z-10">
+                            <span class="text-gray-300 text-sm">📍 Tọa độ:</span>
+                            <span class="text-xl font-bold text-yellow-400">(<span id="coordX">0</span>, <span id="coordY">0</span>)</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mb-3 border-b border-gray-700 pb-2 relative z-10">
+                            <span class="text-gray-300 text-sm">👣 Số bước:</span>
+                            <span class="text-lg font-bold" id="valSteps">0</span>
+                        </div>
+
+                        <div class="flex justify-between items-center mb-4 relative z-10">
+                            <span class="text-gray-300 text-sm">↪️ Số lần rẽ:</span>
+                            <span class="text-lg font-bold text-orange-400" id="valTurns">0</span>
+                        </div>
+
+                        <div class="mt-auto bg-green-900 bg-opacity-40 p-3 rounded-lg border border-green-800 text-center relative z-10">
+                            <span class="text-white text-xs block mb-1">ĐIỂM SỐ HIỆN TẠI</span>
+                            <span class="text-4xl font-extrabold text-white drop-shadow-lg" id="valScore">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Luật tính điểm (Mô tả sự thay đổi về vị trí và số lượng) -->
+                <div class="bg-cyan-50 p-4 rounded-xl text-sm text-cyan-900 border border-cyan-200 text-center">
+                    <p class="font-bold mb-1"><i class="fa-solid fa-scale-balanced"></i> Luật tính điểm (Sự thay đổi về số lượng qua câu lệnh):</p>
+                    <p>Mỗi lệnh <strong>tiến một bước</strong> thì <span class="text-green-600 font-bold">thêm 3 điểm (+3)</span>. Mỗi <strong>lần rẽ hướng</strong> thì <span class="text-red-500 font-bold">trừ 2 điểm (-2)</span>.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- HOẠT ĐỘNG 3: GÓC SÁNG TẠO & LIÊN HỆ THỰC TẾ (Bám sát chuẩn liên môn) -->
+        <section id="sang-tao" class="scroll-mt-24 pt-8 border-t-2 border-dashed border-gray-300">
+            <div class="text-center mb-10">
+                <span class="bg-purple-100 text-purple-800 px-4 py-2 rounded-full font-bold text-sm tracking-widest uppercase shadow-sm border border-purple-200">Hoạt động 3</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-purple-700 mt-4">Kỹ Sư Robot Tài Ba</h2>
+                <p class="text-gray-600 mt-3 text-lg">Mở rộng tư duy: Vẽ đường đi và Khám phá công nghệ Trí tuệ nhân tạo (AI).</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Hoạt động 3.1: Vẽ và mô tả tọa độ -->
+                <div class="bg-white p-8 rounded-3xl shadow-xl border-t-8 border-pink-400 bounce-hover">
+                    <h3 class="text-2xl font-bold text-pink-700 mb-4"><i class="fa-solid fa-pen-ruler"></i> Thử thách: Vẽ & Mô tả lộ trình</h3>
+                    <p class="text-gray-700 mb-4">Con hãy sử dụng giấy nháp (hoặc bảng con) để <strong>vẽ lại sự di chuyển</strong> của vật thể bằng các cặp số có thứ tự nhé!</p>
+                    
+                    <div class="bg-pink-50 p-5 rounded-xl border border-pink-200 text-sm text-gray-800 space-y-3">
+                        <p><strong>Nhiệm vụ:</strong> Robot đang ở điểm xuất phát là <strong>(2, 3)</strong> với 0 điểm. Robot nhận được lệnh: <em>"Đi 2 bước sang phải"</em>. Biết luật: mỗi bước +3 điểm.</p>
+                        <p class="font-bold text-pink-600">Câu hỏi:</p>
+                        <p>Con hãy mô tả lộ trình của Robot theo đúng chuẩn <strong>PROGRAM TEMPLATE</strong> sau:</p>
+                        
+                        <div class="bg-white p-4 rounded-lg border-2 border-dashed border-pink-300 font-mono text-pink-900 font-bold space-y-2 mt-2">
+                            <p>● Start: (x,y), Score: …</p>
+                            <p>● Rule: mỗi bước +k (tuỳ chọn: mỗi lần rẽ -k)</p>
+                            <p>● Commands: …</p>
+                            <p>● End: (x,y) | Steps: … | Score: …</p>
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-t border-pink-200">
+                            <button onclick="document.getElementById('ans-1').classList.toggle('hidden')" class="bg-pink-100 hover:bg-pink-200 text-pink-700 font-bold py-1 px-3 rounded-md transition text-xs">Xem đáp án</button>
+                            <div id="ans-1" class="hidden mt-3 bg-white p-4 rounded shadow-sm font-mono text-sm border border-pink-100 space-y-2">
+                                <p><span class="text-blue-600 font-bold">● Start:</span> (2,3), Score: 0</p>
+                                <p><span class="text-orange-600 font-bold">● Rule:</span> mỗi bước +3</p>
+                                <p><span class="text-purple-600 font-bold">● Commands:</span> RIGHT 2 <span class="text-gray-400 italic font-sans text-xs">hoặc (2,3) ➡️ (3,3) ➡️ (4,3)</span></p>
+                                <p><span class="text-red-600 font-bold">● End:</span> (4,3) | Steps: 2 | Score: 6</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hoạt động 3.2: Liên hệ hệ thống AI/Robot -->
+                <div class="bg-gradient-to-br from-indigo-700 to-purple-800 p-8 rounded-3xl shadow-xl text-white bounce-hover">
+                    <h3 class="text-2xl font-bold mb-4 text-yellow-300"><i class="fa-solid fa-microchip"></i> AI và Robot ngoài đời thực</h3>
+                    <p class="mb-4 text-indigo-100 text-sm md:text-base leading-relaxed">
+                        Con có biết không? Các <strong>Robot kho hàng</strong> (như của Amazon, Shopee) hay <strong>Drone giao hàng</strong> hoạt động giống hệt như bộ điều khiển con vừa chơi!
+                    </p>
+                    
+                    <div class="bg-white/10 p-2 rounded-2xl border border-white/20 mb-6 flex items-center justify-center h-48 md:h-64 overflow-hidden relative shadow-inner group">
+                        <img src="https://genk.mediacdn.vn/2018/10/12/amazonfulfilmentcentregettyletterbox-15393344479101637544585.jpg" alt="" class="w-full h-full object-cover rounded-xl opacity-80 group-hover:opacity-100 transition-opacity duration-300">
+                    </div>
+
+                    <ul class="space-y-3 text-sm text-indigo-100">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-check-circle text-green-400 mt-1"></i>
+                            <p>Sàn kho hàng chính là một <strong>bản đồ lưới tọa độ khổng lồ</strong>.</p>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-check-circle text-green-400 mt-1"></i>
+                            <p>Hệ thống AI đóng vai trò làm "Bộ não", gửi các <strong>câu lệnh bước đơn giản</strong> (Up, Down, Left, Right) cho hàng trăm robot cùng lúc.</p>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-check-circle text-green-400 mt-1"></i>
+                            <p>Nhờ tọa độ chính xác, AI tính toán đường đi tối ưu nhất (Score cao nhất, ít rẽ nhất) để robot không bao giờ đâm vào nhau!</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-white text-center py-10 rounded-t-[3rem] mt-12 px-4">
+        <h2 class="text-2xl md:text-3xl font-bold mb-4">Chúc mừng con đã hoàn thành Bài 3.2! 🎉</h2>
+        <p class="max-w-2xl mx-auto text-gray-300 mb-6">Con đã hiểu cách máy tính xác định vị trí trong không gian thông qua <strong>Tọa độ (x, y)</strong>, cách tạo đường đi bằng <strong>Steps</strong> và tính toán điểm số tối ưu nhất.</p>
+        <p class="text-gray-500 text-sm">© Thiết kế nội dung theo giáo án môn Tin Học Lớp 5</p>
+    </footer>
+
+    <!-- Robot Interactive Game Script -->
+    <script>
+        const GRID_SIZE = 6;
+        
+        // Trạng thái game
+        let currentX = 0;
+        let currentY = 0;
+        let steps = 0;
+        let turns = 0;
+        let score = 0;
+        let lastDirection = null;
+
+        const boardEl = document.getElementById('board');
+        const robotEl = document.getElementById('robot');
+        
+        // Render background grid cells
+        for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'grid-cell';
+            boardEl.appendChild(cell);
+        }
+
+        function updateUI() {
+            // Update Text
+            document.getElementById('coordX').innerText = currentX;
+            document.getElementById('coordY').innerText = currentY;
+            document.getElementById('valSteps').innerText = steps;
+            document.getElementById('valTurns').innerText = turns;
+            
+            // Calculate Score: +3 per step, -2 per turn
+            score = (steps * 3) - (turns * 2);
+            document.getElementById('valScore').innerText = score;
+
+            // Move Robot Visually
+            const visualX = currentX;
+            const visualY = (GRID_SIZE - 1) - currentY; 
+            
+            // Calculate percentage positions
+            const cellSize = 100 / GRID_SIZE;
+            
+            // Apply translation
+            robotEl.style.left = `calc(${visualX * cellSize}%)`;
+            robotEl.style.top = `calc(${visualY * cellSize}%)`;
+        }
+
+        function moveRobot(direction) {
+            let dx = 0;
+            let dy = 0;
+
+            // Kiểm tra biên
+            if (direction === 'UP' && currentY < GRID_SIZE - 1) dy = 1;
+            else if (direction === 'DOWN' && currentY > 0) dy = -1;
+            else if (direction === 'RIGHT' && currentX < GRID_SIZE - 1) dx = 1;
+            else if (direction === 'LEFT' && currentX > 0) dx = -1;
+            else {
+                // Rung lắc nếu chạm tường
+                robotEl.style.transform = "scale(1.1) rotate(10deg)";
+                setTimeout(() => { robotEl.style.transform = "scale(1) rotate(0deg)"; }, 150);
+                return; 
+            }
+
+            // Update tọa độ
+            currentX += dx;
+            currentY += dy;
+            steps += 1;
+
+            // Kiểm tra rẽ hướng
+            if (lastDirection !== null && lastDirection !== direction) {
+                turns += 1;
+            }
+            lastDirection = direction;
+
+            updateUI();
+        }
+
+        function resetRobot() {
+            currentX = 0;
+            currentY = 0;
+            steps = 0;
+            turns = 0;
+            score = 0;
+            lastDirection = null;
+            updateUI();
+        }
+
+        // Initialize board
+        updateUI();
+
+        // Lắng nghe bàn phím
+        window.addEventListener('keydown', function(e) {
+            // Chỉ bắt phím mũi tên khi người dùng không cuộn trang (ngăn cuộn màn hình khi chơi)
+            if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) {
+                e.preventDefault();
+            }
+            switch(e.key) {
+                case 'ArrowUp': moveRobot('UP'); break;
+                case 'ArrowDown': moveRobot('DOWN'); break;
+                case 'ArrowLeft': moveRobot('LEFT'); break;
+                case 'ArrowRight': moveRobot('RIGHT'); break;
+            }
+        }, false);
+    </script>
+</body>
+</html>
